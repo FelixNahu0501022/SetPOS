@@ -1,0 +1,284 @@
+<Window x:Class="PercyPOS.UI.Views.AdminPanelView"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Centro de Mando Premium - PercyPOS" Height="768" Width="1024" MinHeight="700" MinWidth="1000" WindowStartupLocation="CenterScreen"
+        Background="{StaticResource BgLight}">
+    
+    <Window.Resources>
+        <BooleanToVisibilityConverter x:Key="BoolToVis"/>
+    </Window.Resources>
+
+    <DockPanel>
+        <!-- HEADER GLOBAL -->
+        <Border DockPanel.Dock="Top" Background="White" BorderBrush="{StaticResource BorderColor}" BorderThickness="0,0,0,1" Padding="20,15">
+            <Grid>
+                <StackPanel Orientation="Horizontal">
+                    <TextBlock Text="Percy" FontSize="22" FontWeight="Bold" Foreground="{StaticResource PrimaryColor}"/>
+                    <TextBlock Text="POS" FontSize="22" FontWeight="Bold" Foreground="{StaticResource SecondaryColor}"/>
+                    <TextBlock Text=" | Centro de Mando" FontSize="20" Foreground="{StaticResource TextSecondary}" Margin="10,0,0,0"/>
+                </StackPanel>
+                <Button Content="Cerrar Sesión" Command="{Binding CerrarSesionCommand}" HorizontalAlignment="Right" Style="{StaticResource DangerButton}" Width="120" Height="35"/>
+            </Grid>
+        </Border>
+
+        <!-- CONTENEDOR PRINCIPAL -->
+        <Grid Margin="20">
+            
+            <!-- ========================================== -->
+            <!-- NIVEL 1: VISTA PRINCIPAL (GLOBAL)          -->
+            <!-- ========================================== -->
+            <Grid Visibility="{Binding IsVistaPrincipalVisible, Converter={StaticResource BoolToVis}}">
+                <TabControl>
+                    <!-- TAB SUCURSALES -->
+                    <TabItem Header="🏢 Red de Sucursales">
+                        <Grid Margin="0,15,0,0">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="350"/>
+                            </Grid.ColumnDefinitions>
+
+                            <DataGrid ItemsSource="{Binding Sucursales}" SelectedItem="{Binding SucursalSeleccionada}" Style="{StaticResource ModernDataGrid}" Margin="0,0,20,0">
+                                <DataGrid.Columns>
+                                    <DataGridTextColumn Header="Nombre" Binding="{Binding Nombre}" Width="*"/>
+                                    <DataGridTextColumn Header="Dirección" Binding="{Binding Direccion}" Width="*"/>
+                                    <!-- Botón Entrar -->
+                                    <DataGridTemplateColumn Header="Acción" Width="120">
+                                        <DataGridTemplateColumn.CellTemplate>
+                                            <DataTemplate>
+                                                <Button Content="Entrar ➔" Command="{Binding DataContext.EntrarSucursalCommand, RelativeSource={RelativeSource AncestorType=DataGrid}}" 
+                                                        CommandParameter="{Binding}" Style="{StaticResource ModernButton}" Background="{StaticResource PrimaryColor}" Foreground="White" Height="30" Margin="5"/>
+                                            </DataTemplate>
+                                        </DataGridTemplateColumn.CellTemplate>
+                                    </DataGridTemplateColumn>
+                                </DataGrid.Columns>
+                            </DataGrid>
+
+                            <Border Grid.Column="1" Background="White" CornerRadius="8" Padding="15" Effect="{StaticResource CardShadow}">
+                                <ScrollViewer VerticalScrollBarVisibility="Auto">
+                                    <StackPanel>
+                                        <TextBlock Text="Gestión de Sucursal" FontSize="18" FontWeight="Bold" Margin="0,0,0,15"/>
+                                        <TextBlock Text="Nombre:" Foreground="{StaticResource TextSecondary}" Margin="0,0,0,5"/>
+                                        <TextBox Text="{Binding NombreSucursalEdicion, UpdateSourceTrigger=PropertyChanged}" Style="{StaticResource ModernTextBox}" Height="40" Margin="0,0,0,10"/>
+                                        <TextBlock Text="Dirección:" Foreground="{StaticResource TextSecondary}" Margin="0,0,0,5"/>
+                                        <TextBox Text="{Binding DireccionSucursalEdicion, UpdateSourceTrigger=PropertyChanged}" Style="{StaticResource ModernTextBox}" Height="40" Margin="0,0,0,20"/>
+
+                                        <Button Content="Guardar Sucursal" Command="{Binding GuardarSucursalCommand}" Style="{StaticResource SuccessButton}" Height="45" Margin="0,0,0,10"/>
+                                        <Button Content="Limpiar" Command="{Binding LimpiarSucursalCommand}" Style="{StaticResource ModernButton}" Background="{StaticResource BorderColor}" Foreground="{StaticResource TextPrimary}" Height="40" Margin="0,0,0,10"/>
+                                        <Button Content="Eliminar Sucursal" Command="{Binding EliminarSucursalCommand}" Style="{StaticResource DangerButton}" Height="40"/>
+                                    </StackPanel>
+                                </ScrollViewer>
+                            </Border>
+                        </Grid>
+                    </TabItem>
+
+                    <!-- TAB USUARIOS GLOBALES -->
+                    <TabItem Header="👥 Personal y Usuarios">
+                        <Grid Margin="0,15,0,0">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="350"/>
+                            </Grid.ColumnDefinitions>
+
+                            <DataGrid ItemsSource="{Binding Usuarios}" SelectedItem="{Binding UsuarioSeleccionado}" Style="{StaticResource ModernDataGrid}" Margin="0,0,20,0">
+                                <DataGrid.Columns>
+                                    <DataGridTextColumn Header="Usuario" Binding="{Binding Username}" Width="*"/>
+                                    <DataGridTextColumn Header="Rol" Binding="{Binding RolNombre}" Width="100"/>
+                                    <DataGridTextColumn Header="Sucursal" Binding="{Binding SucursalNombre}" Width="*"/>
+                                </DataGrid.Columns>
+                            </DataGrid>
+
+                            <Border Grid.Column="1" Background="White" CornerRadius="8" Padding="15" Effect="{StaticResource CardShadow}">
+                                <ScrollViewer VerticalScrollBarVisibility="Auto">
+                                    <StackPanel>
+                                        <TextBlock Text="Registrar / Editar Usuario" FontSize="18" FontWeight="Bold" Margin="0,0,0,15"/>
+                                        
+                                        <TextBlock Text="Usuario:" Foreground="{StaticResource TextSecondary}" Margin="0,0,0,5"/>
+                                        <TextBox Text="{Binding UsernameEdicion, UpdateSourceTrigger=PropertyChanged}" Style="{StaticResource ModernTextBox}" Height="40" Margin="0,0,0,10"/>
+                                        
+                                        <TextBlock Text="Contraseña:" Foreground="{StaticResource TextSecondary}" Margin="0,0,0,5"/>
+                                        <TextBox Text="{Binding PasswordEdicion, UpdateSourceTrigger=PropertyChanged}" Style="{StaticResource ModernTextBox}" Height="40" Margin="0,0,0,10"/>
+                                        
+                                        <TextBlock Text="Rol:" Foreground="{StaticResource TextSecondary}" Margin="0,0,0,5"/>
+                                        <ComboBox ItemsSource="{Binding Roles}" DisplayMemberPath="Nombre" SelectedValuePath="Id" SelectedValue="{Binding RolIdEdicion}" Style="{StaticResource ModernComboBox}" Height="40" Margin="0,0,0,10"/>
+                                        
+                                        <TextBlock Text="Asignar a Sucursal:" Foreground="{StaticResource TextSecondary}" Margin="0,0,0,5"/>
+                                        <ComboBox ItemsSource="{Binding Sucursales}" DisplayMemberPath="Nombre" SelectedValuePath="Id" SelectedValue="{Binding SucursalIdUsuarioEdicion}" Style="{StaticResource ModernComboBox}" Height="40" Margin="0,0,0,20"/>
+
+                                        <Button Content="Guardar Usuario" Command="{Binding GuardarUsuarioCommand}" Style="{StaticResource SuccessButton}" Height="45" Margin="0,0,0,10"/>
+                                        <Button Content="Limpiar" Command="{Binding LimpiarUsuarioCommand}" Style="{StaticResource ModernButton}" Background="{StaticResource BorderColor}" Foreground="{StaticResource TextPrimary}" Height="40" Margin="0,0,0,10"/>
+                                        <Button Content="Eliminar Usuario" Command="{Binding EliminarUsuarioCommand}" Style="{StaticResource DangerButton}" Height="40"/>
+                                    </StackPanel>
+                                </ScrollViewer>
+                            </Border>
+                        </Grid>
+                    </TabItem>
+                </TabControl>
+            </Grid>
+
+            <!-- ========================================== -->
+            <!-- NIVEL 2: VISTA DE SUCURSAL (DRILL-DOWN)    -->
+            <!-- ========================================== -->
+            <Grid Visibility="{Binding IsVistaSucursalVisible, Converter={StaticResource BoolToVis}}">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="*"/>
+                </Grid.RowDefinitions>
+
+                <!-- Header de Sucursal -->
+                <Grid Grid.Row="0" Margin="0,0,0,15">
+                    <StackPanel Orientation="Horizontal">
+                        <Button Content="← Volver al Catálogo" Command="{Binding VolverPrincipalCommand}" Style="{StaticResource ModernButton}" Background="#E2E8F0" Foreground="{StaticResource TextPrimary}" Height="40" Padding="15,0" Margin="0,0,15,0"/>
+                        <TextBlock Text="Administrando:" FontSize="20" Foreground="{StaticResource TextSecondary}" VerticalAlignment="Center" Margin="0,0,10,0"/>
+                        <TextBlock Text="{Binding NombreSucursalActual}" FontSize="24" FontWeight="Bold" Foreground="{StaticResource PrimaryColor}" VerticalAlignment="Center"/>
+                    </StackPanel>
+                </Grid>
+
+                <TabControl Grid.Row="1">
+                    <!-- TAB CATÁLOGOS Y MENÚ -->
+                    <TabItem Header="🍔 Menú y Categorías">
+                        <Grid Margin="0,15,0,0">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="1.5*"/>
+                                <ColumnDefinition Width="*"/>
+                            </Grid.ColumnDefinitions>
+
+                            <!-- Menú de Productos -->
+                            <Grid Grid.Column="0" Margin="0,0,20,0">
+                                <Grid.RowDefinitions>
+                                    <RowDefinition Height="*"/>
+                                    <RowDefinition Height="300"/>
+                                </Grid.RowDefinitions>
+
+                                <Border Grid.Row="0" Background="White" CornerRadius="8" Padding="15" Effect="{StaticResource CardShadow}" Margin="0,0,0,20">
+                                    <Grid>
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*"/>
+                                            <ColumnDefinition Width="300"/>
+                                        </Grid.ColumnDefinitions>
+                                        <DataGrid ItemsSource="{Binding Productos}" SelectedItem="{Binding ProductoSeleccionado}" Style="{StaticResource ModernDataGrid}" Margin="0,0,15,0">
+                                            <DataGrid.Columns>
+                                                <DataGridTextColumn Header="Producto" Binding="{Binding Nombre}" Width="*"/>
+                                                <DataGridTextColumn Header="Precio" Binding="{Binding Precio, StringFormat=Bs. {0:N2}}" Width="100"/>
+                                            </DataGrid.Columns>
+                                        </DataGrid>
+
+                                        <Border Grid.Column="1" Background="{StaticResource BgLight}" CornerRadius="8" Padding="15">
+                                            <ScrollViewer VerticalScrollBarVisibility="Auto">
+                                                <StackPanel>
+                                                    <TextBlock Text="Detalle del Producto" FontSize="16" FontWeight="Bold" Margin="0,0,0,15"/>
+                                                    <TextBlock Text="Nombre:" Foreground="{StaticResource TextSecondary}" Margin="0,0,0,5"/>
+                                                    <TextBox Text="{Binding NombreProductoEdicion, UpdateSourceTrigger=PropertyChanged}" Style="{StaticResource ModernTextBox}" Height="40" Margin="0,0,0,10"/>
+                                                    <TextBlock Text="Precio:" Foreground="{StaticResource TextSecondary}" Margin="0,0,0,5"/>
+                                                    <TextBox Text="{Binding PrecioProductoEdicion, UpdateSourceTrigger=PropertyChanged}" Style="{StaticResource ModernTextBox}" Height="40" Margin="0,0,0,10"/>
+                                                    <TextBlock Text="Categoría:" Foreground="{StaticResource TextSecondary}" Margin="0,0,0,5"/>
+                                                    <ComboBox ItemsSource="{Binding Categorias}" DisplayMemberPath="Nombre" SelectedValuePath="Id" SelectedValue="{Binding CategoriaIdEdicion}" Style="{StaticResource ModernComboBox}" Height="40" Margin="0,0,0,20"/>
+
+                                                    <Button Content="Guardar Producto" Command="{Binding GuardarProductoCommand}" Style="{StaticResource SuccessButton}" Height="40" Margin="0,0,0,10"/>
+                                                    <Button Content="Limpiar" Command="{Binding LimpiarProductoCommand}" Style="{StaticResource ModernButton}" Background="{StaticResource BorderColor}" Foreground="{StaticResource TextPrimary}" Height="35"/>
+                                                </StackPanel>
+                                            </ScrollViewer>
+                                        </Border>
+                                    </Grid>
+                                </Border>
+
+                                <!-- Menú de Categorías -->
+                                <Border Grid.Row="1" Background="White" CornerRadius="8" Padding="15" Effect="{StaticResource CardShadow}">
+                                    <Grid>
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*"/>
+                                            <ColumnDefinition Width="300"/>
+                                        </Grid.ColumnDefinitions>
+                                        <DataGrid ItemsSource="{Binding Categorias}" SelectedItem="{Binding CategoriaSeleccionada}" Style="{StaticResource ModernDataGrid}" Margin="0,0,15,0">
+                                            <DataGrid.Columns>
+                                                <DataGridTextColumn Header="Categoría" Binding="{Binding Nombre}" Width="*"/>
+                                            </DataGrid.Columns>
+                                        </DataGrid>
+
+                                        <Border Grid.Column="1" Background="{StaticResource BgLight}" CornerRadius="8" Padding="15">
+                                            <ScrollViewer VerticalScrollBarVisibility="Auto">
+                                                <StackPanel>
+                                                    <TextBlock Text="Detalle Categoría" FontSize="16" FontWeight="Bold" Margin="0,0,0,15"/>
+                                                    <TextBlock Text="Nombre:" Foreground="{StaticResource TextSecondary}" Margin="0,0,0,5"/>
+                                                    <TextBox Text="{Binding NombreCategoriaEdicion, UpdateSourceTrigger=PropertyChanged}" Style="{StaticResource ModernTextBox}" Height="40" Margin="0,0,0,20"/>
+                                                    <Button Content="Guardar Categoría" Command="{Binding GuardarCategoriaCommand}" Style="{StaticResource SuccessButton}" Height="40" Margin="0,0,0,10"/>
+                                                    <Button Content="Limpiar" Command="{Binding LimpiarCategoriaCommand}" Style="{StaticResource ModernButton}" Background="{StaticResource BorderColor}" Foreground="{StaticResource TextPrimary}" Height="35"/>
+                                                </StackPanel>
+                                            </ScrollViewer>
+                                        </Border>
+                                    </Grid>
+                                </Border>
+                            </Grid>
+                            
+                            <!-- KPIs de esta Sucursal -->
+                            <StackPanel Grid.Column="1">
+                                <Border Background="White" CornerRadius="12" Padding="20" Effect="{StaticResource CardShadow}" Margin="0,0,0,15">
+                                    <StackPanel>
+                                        <TextBlock Text="Ventas Globales" Foreground="{StaticResource TextSecondary}" FontSize="14" FontWeight="SemiBold"/>
+                                        <TextBlock Text="{Binding TotalVentas, StringFormat=Bs. {0:N2}}" FontSize="32" FontWeight="Bold" Foreground="{StaticResource PrimaryColor}" Margin="0,5,0,0"/>
+                                    </StackPanel>
+                                </Border>
+                                <Border Background="White" CornerRadius="12" Padding="20" Effect="{StaticResource CardShadow}">
+                                    <StackPanel>
+                                        <TextBlock Text="Órdenes Anuladas" Foreground="{StaticResource TextSecondary}" FontSize="14" FontWeight="SemiBold"/>
+                                        <TextBlock Text="{Binding CantidadAnuladas}" FontSize="32" FontWeight="Bold" Foreground="#EF4444" Margin="0,5,0,0"/>
+                                    </StackPanel>
+                                </Border>
+                            </StackPanel>
+                        </Grid>
+                    </TabItem>
+
+                    <!-- TAB AUDITORÍA Y VENTAS -->
+                    <TabItem Header="📊 Auditoría y Ventas">
+                        <Grid Margin="0,15,0,0">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="250"/>
+                            </Grid.ColumnDefinitions>
+
+                            <DataGrid ItemsSource="{Binding Ordenes}" SelectedItem="{Binding OrdenSeleccionada}" Style="{StaticResource ModernDataGrid}" Margin="0,0,20,0">
+                                <DataGrid.Columns>
+                                    <DataGridTextColumn Header="Fecha" Binding="{Binding Fecha, StringFormat=dd/MM/yy HH:mm}" Width="120"/>
+                                    <DataGridTextColumn Header="Total" Binding="{Binding Total, StringFormat=Bs. {0:N2}}" Width="100"/>
+                                    <DataGridTextColumn Header="Estado" Binding="{Binding Estado}" Width="100"/>
+                                    <DataGridTextColumn Header="Recibido" Binding="{Binding DineroRecibido, StringFormat=Bs. {0:N2}}" Width="100"/>
+                                    <DataGridTextColumn Header="Vuelto" Binding="{Binding Vuelto, StringFormat=Bs. {0:N2}}" Width="100"/>
+                                    <DataGridTextColumn Header="Anulación" Binding="{Binding MotivoAnulacion}" Width="*"/>
+                                </DataGrid.Columns>
+                            </DataGrid>
+
+                            <StackPanel Grid.Column="1">
+                                <Button Content="Anular Orden Seleccionada" Command="{Binding AnularOrdenCommand}" Style="{StaticResource DangerButton}" Height="45" Margin="0,0,0,15"/>
+                            </StackPanel>
+                        </Grid>
+                    </TabItem>
+
+                    <!-- TAB MONITOREO DE CAJAS -->
+                    <TabItem Header="💰 Monitoreo de Cajas">
+                        <Grid Margin="0,15,0,0">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="250"/>
+                            </Grid.ColumnDefinitions>
+
+                            <DataGrid ItemsSource="{Binding Turnos}" SelectedItem="{Binding TurnoSeleccionado}" Style="{StaticResource ModernDataGrid}" Margin="0,0,20,0">
+                                <DataGrid.Columns>
+                                    <DataGridTextColumn Header="Apertura" Binding="{Binding FechaApertura, StringFormat=dd/MM/yy HH:mm}" Width="130"/>
+                                    <DataGridTextColumn Header="Estado" Binding="{Binding Estado}" Width="100"/>
+                                    <DataGridTextColumn Header="Inicial" Binding="{Binding MontoInicial, StringFormat=Bs. {0:N2}}" Width="100"/>
+                                    <DataGridTextColumn Header="Final (Sistema)" Binding="{Binding MontoFinalSistema, StringFormat=Bs. {0:N2}}" Width="120"/>
+                                    <DataGridTextColumn Header="Cierre" Binding="{Binding FechaCierre, StringFormat=dd/MM/yy HH:mm}" Width="130"/>
+                                </DataGrid.Columns>
+                            </DataGrid>
+
+                            <StackPanel Grid.Column="1">
+                                <Button Content="Forzar Cierre de Caja" Command="{Binding CerrarTurnoCommand}" Style="{StaticResource ModernButton}" Background="#F59E0B" Foreground="White" Height="45" Margin="0,0,0,15"/>
+                                <TextBlock Text="Nota: Esto cierra la caja con el monto que registra el sistema, asumiendo que no hay descuadres." TextWrapping="Wrap" Foreground="{StaticResource TextSecondary}" FontSize="12"/>
+                            </StackPanel>
+                        </Grid>
+                    </TabItem>
+                </TabControl>
+            </Grid>
+
+        </Grid>
+    </DockPanel>
+</Window>

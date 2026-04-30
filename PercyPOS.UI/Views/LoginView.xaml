@@ -1,0 +1,39 @@
+<Window x:Class="PercyPOS.UI.Views.LoginView"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Inicio de Sesión - PercyPOS" Height="550" Width="450"
+        WindowStartupLocation="CenterScreen" ResizeMode="NoResize"
+        Background="{StaticResource BgLight}">
+    
+    <Grid>
+        <!-- Centered Card -->
+        <Border Style="{StaticResource CardContainer}" HorizontalAlignment="Center" VerticalAlignment="Center" Width="320" Padding="30,40">
+            <StackPanel>
+                
+                <!-- Logo Area -->
+                <Border Background="{StaticResource PrimaryColor}" Width="60" Height="60" CornerRadius="12" Margin="0,0,0,15">
+                    <TextBlock Text="P" Foreground="White" FontSize="36" FontWeight="Bold" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                </Border>
+                
+                <TextBlock Text="Bienvenido a PercyPOS" FontSize="20" FontWeight="Bold" Foreground="{StaticResource TextPrimary}" HorizontalAlignment="Center" Margin="0,0,0,5"/>
+                <TextBlock Text="Ingresa tus credenciales para continuar" FontSize="12" Foreground="{StaticResource TextSecondary}" HorizontalAlignment="Center" Margin="0,0,0,30"/>
+                
+                <!-- Form Inputs -->
+                <TextBlock Text="Usuario" Foreground="{StaticResource TextSecondary}" FontSize="13" FontWeight="SemiBold" Margin="0,0,0,5"/>
+                <TextBox Text="{Binding Username, UpdateSourceTrigger=PropertyChanged}" Style="{StaticResource ModernTextBox}" Height="40" Margin="0,0,0,15"/>
+                
+                <TextBlock Text="Contraseña" Foreground="{StaticResource TextSecondary}" FontSize="13" FontWeight="SemiBold" Margin="0,0,0,5"/>
+                <!-- Note: PasswordBox can't easily be styled via ControlTemplate without code-behind hacks to handle SecureString, 
+                     but we can wrap it or style its basic properties to match -->
+                <Border BorderBrush="{StaticResource BorderColor}" BorderThickness="1" CornerRadius="6" Background="{StaticResource BgWhite}" Height="40" Margin="0,0,0,30">
+                    <PasswordBox x:Name="TxtPassword" PasswordChanged="TxtPassword_PasswordChanged" 
+                                 Background="Transparent" BorderThickness="0" Padding="10,0" FontSize="14" Foreground="{StaticResource TextPrimary}" VerticalContentAlignment="Center"/>
+                </Border>
+                
+                <!-- Login Button -->
+                <Button Content="Entrar al Sistema" Command="{Binding LoginCommand}" Style="{StaticResource ModernButton}" Height="45" IsDefault="True"/>
+                
+            </StackPanel>
+        </Border>
+    </Grid>
+</Window>

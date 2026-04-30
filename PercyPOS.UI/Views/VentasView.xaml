@@ -1,0 +1,168 @@
+<Window x:Class="PercyPOS.UI.Views.VentasView"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Terminal de Ventas - PercyPOS" Height="768" Width="1024" MinHeight="700" MinWidth="1000" WindowStartupLocation="CenterScreen"
+        Background="{StaticResource BgLight}">
+    
+    <DockPanel>
+        
+        <!-- HEADER PREMIUM -->
+        <Border DockPanel.Dock="Top" Background="{StaticResource BgWhite}" Height="70" Effect="{StaticResource CardShadow}">
+            <Grid Margin="25,0">
+                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                    <!-- Logo Simulador o Icono -->
+                    <Border Background="{StaticResource PrimaryColor}" Width="40" Height="40" CornerRadius="8" Margin="0,0,15,0">
+                        <TextBlock Text="P" Foreground="White" FontSize="24" FontWeight="Bold" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                    </Border>
+                    <StackPanel VerticalAlignment="Center">
+                        <TextBlock Text="PercyPOS" Foreground="{StaticResource TextPrimary}" FontSize="20" FontWeight="Bold"/>
+                        <TextBlock Text="Caja Abierta • Modo Ventas" Foreground="{StaticResource SecondaryColor}" FontSize="13" FontWeight="SemiBold"/>
+                    </StackPanel>
+                </StackPanel>
+
+                <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
+                    <Button Content="Sincronizar Nube" Command="{Binding SincronizarCommand}" Style="{StaticResource WarningButton}" Margin="0,0,15,0"/>
+                    <Button Content="Cerrar Sesión" Command="{Binding CerrarSesionCommand}" Style="{StaticResource DangerButton}"/>
+                </StackPanel>
+            </Grid>
+        </Border>
+
+        <!-- MAIN CONTENT ZONE -->
+        <Grid Margin="25">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="6.5*"/>
+                <ColumnDefinition Width="3.5*"/>
+            </Grid.ColumnDefinitions>
+
+            <!-- PANEL IZQUIERDO: CARRITO DE COMPRAS -->
+            <Border Grid.Column="0" Style="{StaticResource CardContainer}" Margin="0,0,25,0">
+                <Grid>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="*"/>
+                        <RowDefinition Height="Auto"/>
+                    </Grid.RowDefinitions>
+
+                    <!-- Header del Panel -->
+                    <Border Grid.Row="0" BorderBrush="{StaticResource BorderColor}" BorderThickness="0,0,0,1" Padding="25,20">
+                        <TextBlock Text="Pedido Actual" FontSize="20" FontWeight="Bold" Foreground="{StaticResource TextPrimary}"/>
+                    </Border>
+                    
+                    <!-- Grilla de Productos -->
+                    <DataGrid Grid.Row="1" ItemsSource="{Binding DetallesPedido}" SelectedItem="{Binding ItemSeleccionadoPedido}" 
+                              Style="{StaticResource ModernDataGrid}" Margin="0,10">
+                        
+                        <DataGrid.InputBindings>
+                            <KeyBinding Key="Delete" Command="{Binding EliminarItemCommand}"/>
+                        </DataGrid.InputBindings>
+
+                        <DataGrid.Columns>
+                            <DataGridTextColumn Header="Cant." Binding="{Binding Cantidad}" Width="80"/>
+                            <DataGridTextColumn Header="Descripción del Producto" Binding="{Binding ProductoNombre}" Width="*"/>
+                            <DataGridTextColumn Header="P. Unit" Binding="{Binding PrecioUnitario, StringFormat=Bs. {0:N2}}" Width="100"/>
+                            <DataGridTextColumn Header="Subtotal" Binding="{Binding Subtotal, StringFormat=Bs. {0:N2}}" Width="120">
+                                <DataGridTextColumn.ElementStyle>
+                                    <Style TargetType="TextBlock">
+                                        <Setter Property="FontWeight" Value="Bold"/>
+                                        <Setter Property="Foreground" Value="{StaticResource PrimaryColor}"/>
+                                    </Style>
+                                </DataGridTextColumn.ElementStyle>
+                            </DataGridTextColumn>
+                        </DataGrid.Columns>
+                    </DataGrid>
+
+                    <!-- Footer del Panel (Botón Eliminar) -->
+                    <Border Grid.Row="2" BorderBrush="{StaticResource BorderColor}" BorderThickness="0,1,0,0" Padding="25,15" Background="#FAFAFA" CornerRadius="0,0,12,12">
+                        <Button Content="Eliminar Ítem (Supr)" 
+                                Command="{Binding EliminarItemCommand}" 
+                                Style="{StaticResource DangerButton}" 
+                                HorizontalAlignment="Left" Width="180"/>
+                    </Border>
+                </Grid>
+            </Border>
+
+            <!-- PANEL DERECHO: AGREGAR PRODUCTOS Y COBRAR -->
+            <Border Grid.Column="1" Style="{StaticResource CardContainer}">
+                <Grid>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="*"/>
+                        <RowDefinition Height="Auto"/>
+                    </Grid.RowDefinitions>
+                    
+                    <!-- Sección Superior: Búsqueda estilo Excel -->
+                    <Grid Grid.Row="0" Margin="25">
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="*"/>
+                            <RowDefinition Height="Auto"/>
+                        </Grid.RowDefinitions>
+
+                        <TextBlock Grid.Row="0" Text="Añadir al Pedido" FontSize="18" FontWeight="Bold" Foreground="{StaticResource TextPrimary}" Margin="0,0,0,15"/>
+                        
+                        <TextBlock Grid.Row="1" Text="Seleccione el Producto de la Lista" Foreground="{StaticResource TextSecondary}" FontSize="13" Margin="0,0,0,5" FontWeight="SemiBold"/>
+                        
+                        <!-- DataGrid en lugar de ComboBox -->
+                        <DataGrid Grid.Row="2" ItemsSource="{Binding ProductosMenu}" SelectedItem="{Binding ProductoSeleccionado}" 
+                                  Style="{StaticResource ModernDataGrid}" Margin="0,0,0,15" SelectionMode="Single">
+                            <DataGrid.Columns>
+                                <DataGridTextColumn Header="Producto" Binding="{Binding Nombre}" Width="*"/>
+                                <DataGridTextColumn Header="Precio" Binding="{Binding Precio, StringFormat=Bs. {0:N2}}" Width="80"/>
+                            </DataGrid.Columns>
+                        </DataGrid>
+                        
+                        <Grid Grid.Row="3">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="15"/>
+                                <ColumnDefinition Width="1.5*"/>
+                            </Grid.ColumnDefinitions>
+                            
+                            <StackPanel Grid.Column="0">
+                                <TextBlock Text="Cantidad" Foreground="{StaticResource TextSecondary}" FontSize="13" Margin="0,0,0,5" FontWeight="SemiBold"/>
+                                <TextBox Text="{Binding Cantidad, UpdateSourceTrigger=PropertyChanged}" Style="{StaticResource ModernTextBox}" Height="45" FontSize="16" TextAlignment="Center" FontWeight="Bold">
+                                    <TextBox.InputBindings>
+                                        <KeyBinding Key="Return" Command="{Binding AgregarComando}"/>
+                                    </TextBox.InputBindings>
+                                </TextBox>
+                            </StackPanel>
+                            
+                            <Button Grid.Column="2" Content="Añadir (Enter)" Command="{Binding AgregarComando}" Style="{StaticResource ModernButton}" Height="45" VerticalAlignment="Bottom"/>
+                        </Grid>
+                    </Grid>
+
+                    <!-- Sección Inferior: Zona de Cobro (Fondo destacado) -->
+                    <Border Grid.Row="1" Background="#F8FAFC" CornerRadius="0,0,12,12" Padding="25" BorderBrush="{StaticResource BorderColor}" BorderThickness="0,1,0,0">
+                        <StackPanel>
+                            <!-- Totales -->
+                            <TextBlock Text="TOTAL A PAGAR" FontSize="14" Foreground="{StaticResource TextSecondary}" FontWeight="SemiBold" HorizontalAlignment="Center"/>
+                            <TextBlock Text="{Binding Total, StringFormat=Bs. {0:N2}}" FontSize="42" FontWeight="Bold" Foreground="{StaticResource PrimaryColor}" HorizontalAlignment="Center" Margin="0,0,0,25"/>
+
+                            <!-- Input Dinero -->
+                            <TextBlock Text="Efectivo Recibido" Foreground="{StaticResource TextSecondary}" FontSize="13" Margin="0,0,0,5" FontWeight="SemiBold"/>
+                            <TextBox Text="{Binding DineroRecibido, UpdateSourceTrigger=PropertyChanged}" Style="{StaticResource ModernTextBox}" 
+                                     Height="60" FontSize="28" TextAlignment="Right" Foreground="{StaticResource SecondaryColor}" FontWeight="Bold" Margin="0,0,0,15">
+                                <TextBox.InputBindings>
+                                    <KeyBinding Key="Return" Command="{Binding CobrarComando}"/>
+                                </TextBox.InputBindings>
+                            </TextBox>
+
+                            <!-- Vuelto -->
+                            <Grid Margin="0,0,0,25">
+                                <TextBlock Text="VUELTO:" FontSize="16" Foreground="{StaticResource TextSecondary}" FontWeight="SemiBold" VerticalAlignment="Center"/>
+                                <TextBlock Text="{Binding Vuelto, StringFormat=Bs. {0:N2}}" FontSize="28" FontWeight="Bold" Foreground="{StaticResource TextPrimary}" HorizontalAlignment="Right"/>
+                            </Grid>
+
+                            <!-- Botón Masivo Cobrar -->
+                            <Button Content="COBRAR E IMPRIMIR (Enter)" Command="{Binding CobrarComando}" Style="{StaticResource SuccessButton}" Height="65" FontSize="18" Margin="0,10,0,0">
+                                <Button.Effect>
+                                    <DropShadowEffect BlurRadius="20" ShadowDepth="5" Direction="270" Color="#10B981" Opacity="0.4"/>
+                                </Button.Effect>
+                            </Button>
+                        </StackPanel>
+                    </Border>
+                </Grid>
+            </Border>
+        </Grid>
+    </DockPanel>
+</Window>
